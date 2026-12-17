@@ -1,0 +1,19 @@
+{
+  "xiaohongshu": {
+    "title": "压到 35% 后，AI 还记得吗？",
+    "body": "我们跑了 25 组测试：同样只留 35% 的材料，5 种压缩方法。\n不压：答案分 0.933\nLLM 分块摘要：0.700\nDSH 原生压缩提示词：0.333（最低）\n两个案例（日报、配置文件）直接 0 分——摘要只写了「已读取，未修改」。\n\n省窗口 ≠ 省对地方。你被压丢的，可能正好是答案要的那句数字。\n\n5 个案例、5 种方法、全部用例 sha256 冻结，代码开源，4 条命令复跑。\n边界写在第一屏：n=5、单次、有已知混杂。引用前先读。\nrepo: https://github.com/aidless/context-retention-bench\n\n#AI #大模型 #上下文压缩 #Agent",
+    "images": [
+      "docs/cover-1080x1440.png"
+    ]
+  },
+  "x": {
+    "tweets": [
+      "We benchmarked 5 context-compression methods: at the same 35% budget, does the model still remember the sentence the answer needs?\n5 cases x 5 arms = 25 cells. Code, data, and case hashes are open: https://github.com/aidless/context-retention-bench",
+      "The most striking result isn't truncation — it's the DSH native compaction prompt-replica arm:\nevidence retention 0.417, answer score 0.333 — lowest of all five.\nNo compression: 0.933. Chunked LLM summary: 0.700.\nTwo cases (a prose digest, a YAML config) came back at 0.",
+      "What did the summary say? \"Read, no changes, next confirm the goal.\"\nNumbers, filenames, parameters — none survived.\nIt saved window space, but lost the evidence the answer needed.",
+      "But hold on: n=5, single run, summary arm and answer arm use different models, and the dsh arm is a prompt replica only.\nWe put all five limits on the first screen of the README. Read them before citing.",
+      "Everything reruns with 4 commands:\nbench.py --selftest (9 assertions, tampered manifest must fail)\nbench.py --prove-red (inject a broken scorer, gate must go red)\nbench.py --checkdata (sha256 freeze)\nbench.py --run",
+      "v0.2: 100 cases + a long-horizon 8-compaction axis; quarterly leaderboard with a 7-day right-of-reply for named vendors.\nIf you built a compressor and want it tested, or want the private enterprise audit, DM / open an issue."
+    ]
+  }
+}
