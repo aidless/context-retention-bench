@@ -1,5 +1,9 @@
 # Context Retention Bench
 
+> **兄弟仓库（生产管线版）：**[aidless/compaction-retention-bench](https://github.com/aidless/compaction-retention-bench)
+> 是同一批 5 案例 / 25 cells 一次性实验的另一份独立整理，额外包含生产 split-feed 真管线、修剪器消融、
+> 重复性四轮与 `verify.py` 断言；本仓库停在一次性压缩臂。
+
 > **Compress to 35% of the material. What does the agent still remember?**
 >
 > 上下文压缩省窗口，但省掉的会不会正是答案所需的那一句？本仓库把「压缩后还记得住吗」做成可复跑的两条线：**证据留存率**（gold 短语逐字还在不在）与 **答案分**（用压缩后的上下文答题，事实命中多少），并同时记录分母：材料 → 压缩后材料 → 请求 prompt token。
