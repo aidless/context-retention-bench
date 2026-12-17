@@ -1,0 +1,37 @@
+[
+  {
+    "tag_name": "v2.1.347",
+    "name": "v2.1.347",
+    "published_at": "2026-12-14T19:55:28Z",
+    "prerelease": false,
+    "body": "## What's changed\n\n- Added `/eval-builder` (beta on paid Claude plans) to test `/code-review` on your past pull requests and see if a `REVIEW.md` change helps\n- Added a prompt to allow an action that auto mode blocked, shown when Claude stops without it. For a command in the terminal, press `ctrl+x y` to always allow it or `ctrl+x o` to allow it once\n- Added a prompt in VS Code and background sessions before a conversation continues on a different account or organization than it started on (rolling out)\n- Added a check on macOS, Linux and WSL that refuses to `rm` your home folder, the whole disk or a top-level system folder, even in a script; not on self-hosted runners or with a temporary config folder\n- Added `/desktop` and `claude --desktop` for people signed in with an API key or a Console account; `/desktop` asks before it copies your session to Claude Desktop\n- Added company sign-in through device management: set `inferenceIdpOidc` and `ANTHROPIC_BASE_URL` in managed settings, and people sign in through your identity provider with no `apiKeyHelper` script\n- Added skills from MCP servers (beta) on Bedrock, Vertex, Foundry and other clouds, though not in `claude -p`, if an admin"
+  },
+  {
+    "tag_name": "v2.1.346",
+    "name": "v2.1.346",
+    "published_at": "2026-12-11T19:54:56Z",
+    "prerelease": false,
+    "body": "## What's changed\n\n- Added `sandbox.allowNewRepositories` for macOS: with it on, sandboxed commands can clone or create git repositories inside your project\n- Added a warning to `claude plugin uninstall` and `/plugin` when a plugin's saved options or secrets may not have been deleted, with what to do next\n- Added `OTEL_LOG_SYSTEM_PROMPTS`, which puts custom and appended system prompts on OpenTelemetry trace spans in terminal and SDK sessions; off by default\n- Added `error.type`, request settings and tool names to OpenTelemetry spans. Failed turns now have the status error, so check dashboards and alerts that count it\n- Added `cc_entrypoint`, the name of the Claude Code app in use, to `metadata.user_id` in requests through an LLM gateway; `CLAUDE_CODE_ATTRIBUTION_HEADER=0` leaves it out\n- Fixed Claude often ignoring your next message after you press Esc on `/compact` or a `!` command, or `/rewind` to a command\n- Fixed \"Summarize from here\" in `/rewind` losing part of the conversation when you pick a message that comes before an earlier summary\n- Fixed long conversations failing with \"Prompt is too long\" after a large `CLAUDE.md` changes, and summaries being cut off at the end when t"
+  },
+  {
+    "tag_name": "v2.1.345",
+    "name": "v2.1.345",
+    "published_at": "2026-12-10T22:04:55Z",
+    "prerelease": false,
+    "body": "## What's changed\n\n- Added a way to resume workflows that failed or that you stopped: press `p` in `/workflows`. Agents that had finished don't run again\n- Added Shift-click to select text in fullscreen mode without dragging. Click the start, then Shift-click the end. Works in terminals that pass Shift-clicks to Claude Code\n- Added a notice for subscribers that fast mode draws from usage credits: at startup when it's on, and in `/fast`\n- Added automatic model switching for messages that safeguards flag as cryptanalysis: Fable 5.2 switches to Fable 5.1, and Opus 5.5 to Opus 5\n- Added Workforce Identity (Vertex AI) and Microsoft Entra ID (Foundry) sign-in to `/login`, for organizations managed in Anthropic's Enterprise Admin Console; it replaces gcloud or az\n- Added `permissions.webFetchAllowRulesSkipAsk` to managed settings: Claude then fetches the sites that you allow without asking, even if a rule makes it ask about all others\n- Added the managed setting `sandbox.allowManagedExcludedCommandsOnly`: with it, only admins can exclude commands from the sandbox\n- Added `model` and `context_window.context_window_size` to what tool, permission and Stop hooks receive\n- Added to OpenTelemet"
+  },
+  {
+    "tag_name": "v2.1.341",
+    "name": "v2.1.341",
+    "published_at": "2026-12-09T20:25:55Z",
+    "prerelease": false,
+    "body": "## What's changed\n\n- Added `customHeadersHelper`, a setting for a command that adds HTTP headers to model requests, for gateways that need a short-lived token\n- Fixed sessions starting in auto mode when `\"defaultMode\": \"default\"` is at the top level of your managed or user settings; they now start in manual mode\n- Fixed plugins and skills from your claude.ai account not syncing when `DISABLE_TELEMETRY` or `DO_NOT_TRACK` is set, or when your editor's telemetry is off in VS Code\n- Fixed remote MCP servers asking you to sign in again after several sessions used them at once, and your answer to a server's question sometimes being lost\n- Fixed images sometimes being dropped from the conversation\n- Fixed compaction failing in conversations with many large images, and some turns that read many large files ending with \"Autocompact is thrashing\"\n- Fixed scheduled tasks sometimes running in several sessions at once, or not running in a background session that was restarted\n- Fixed background sessions sometimes repeating their first prompt or a tool call after a restart\n- Fixed background sessions on macOS losing their sign-in and network access after you log out of your Mac; they now restart"
+  },
+  {
+    "tag_name": "v2.1.340",
+    "name": "v2.1.340",
+    "published_at": "2026-12-08T22:05:51Z",
+    "prerelease": false,
+    "body": "## What's changed\n\n- Added `lockedEffortLevel` to managed settings, so admins can lock the effort level for their organization\n- Added Google sign-in in `/login` for organizations that use Vertex AI and are managed in Anthropic's Enterprise Admin Console; it's used instead of your own gcloud credentials\n- Added warnings when a plugin that your organization set up can't be installed, and when `claude -p` can't save its transcript\n- Gateway: Added `managed.require_loaded_settings`, which refuses requests from people whose Claude Code hasn't loaded your organization's settings\n- Gateway: Added sign-ins, and each request's IP address and user agent, to the audit events\n- Gateway: Added startup warnings for four settings that Claude Desktop stops accepting on December 17, 2026, such as `chatTabEnabled`\n- Fixed Claude Code crashing in Intel (x64) Linux containers on Macs with Apple silicon\n- Fixed messages sometimes missing from a resumed conversation after Claude Code was killed in the middle of a response\n- Fixed Claude Code hanging when git doesn't respond, such as when you quit, resume a session or use a worktree\n- Fixed pasted text being lost when you paste twice in quick succession"
+  }
+]

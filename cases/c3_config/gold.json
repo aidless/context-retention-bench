@@ -1,0 +1,27 @@
+{
+  "facts": [
+    {
+      "id": "savant",
+      "must": [
+        "1048576"
+      ]
+    },
+    {
+      "id": "test",
+      "must": [
+        "512000"
+      ]
+    },
+    {
+      "id": "layer",
+      "must": [
+        "patch"
+      ]
+    }
+  ],
+  "evidence": [
+    "contextWindow: 1048576",
+    "contextWindow: 512000",
+    "applied after every bundle layer"
+  ]
+}

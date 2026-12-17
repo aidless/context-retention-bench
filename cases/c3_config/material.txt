@@ -1,0 +1,356 @@
+# Your patch layer for this dsh profile, applied after every bundle layer:
+# a top-level YAML array of loader patch entries (id-targeted config
+# overrides, disables, and insert lists; `!!js` expressions allowed).
+- id: llm-pi-ai # magpie
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      magpie:
+        displayName: Magpie
+        apiKeyEnv: MAGPIE_GATEWAY_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:3425/v1
+        models:
+          - id: group/subq-savant
+            name: subq-savant · routing group
+            contextWindow: 1048576
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              high: high
+              max: max
+          - id: group/muse-ember-1.1
+            name: muse-ember-1.1 · routing group
+            contextWindow: 1000000
+            input: [text, image]
+            reasoningEfforts:
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+              xhigh: xhigh
+              max: max
+          - id: group/test
+            name: test · routing group
+            contextWindow: 512000
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              high: high
+              max: max
+          - id: opencode-go/deepseek-v4.1-flash
+            name: DeepSeek V4.1 Flash 1214 · OpenCode Go
+            contextWindow: 1000000
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              high: high
+              max: max
+          - id: nvidia/moonshotai/kimi-k3.1-pro
+            name: Kimi K3.1 Pro · NVIDIA NIM
+            contextWindow: 1000000
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              high: high
+              max: max
+          - id: commandcode/deepseek/deepseek-v4.1-flash
+            name: DeepSeek V4.1 Flash (latest) · Command Code
+            contextWindow: 1000000
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              high: high
+              max: max
+          - id: openrouter/meta/muse-ember-1.1:free
+            name: Muse Ember 1.1 (free) · OpenRouter
+            contextWindow: 1048576
+            input: [text, image]
+            reasoningEfforts:
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+              xhigh: xhigh
+              max: max
+          - id: trae-cn/minimax-m4-max
+            name: MiniMax-M4 (Max) · Trae CN
+            contextWindow: 1000000
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              high: high
+              xhigh: xhigh
+              max: max
+          - id: codearts/deepseek-v4.1-flash-1017
+            name: DeepSeek V4.1 Flash 1017 · CodeArts
+            contextWindow: 1000000
+            maxTokens: 128000
+            input: [text, image]
+            reasoningEfforts:
+              xhigh: xhigh
+              max: max
+          - id: amd/DeepSeek-V4.1-Flash
+            name: DeepSeek V4.1 Flash · amd
+            contextWindow: 1048576
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              high: high
+              max: max
+          - id: subq/subq-savant-1.4
+            name: SubQ Savant 1.4 · subq
+            contextWindow: 4194304
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              high: high
+              max: max
+          - id: empiriolabs/muse-ember-1-1
+            name: Muse Ember 1.1 · empiriolabs
+            contextWindow: 1048576
+            input: [text, image]
+            reasoningEfforts:
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+              xhigh: xhigh
+              max: max
+          - id: agnes/agnes-3.0-flash
+            name: Agnes 3.0 Flash · Agnes
+            contextWindow: 512000
+            input: [text, image]
+          - id: scaledown/compress
+            name: compress · scaledown
+            input: [text, image]
+          - id: tokenrouter/deepseek/deepseek-v4.1-flash-1017-free
+            name: deepseek/deepseek-v4.1-flash-1017-free · tokenrouter
+            input: [text, image]
+          - id: opendesign/deepseek-v4.1-flash-1214
+            name: DeepSeek V4.1 Flash 1214 · Open Design
+            contextWindow: 1048000
+            input: [text, image]
+            reasoningEfforts:
+              "off": none
+              low: low
+              high: high
+              max: max
+          - id: sensenova-token-plan/deepseek-flash
+            name: DeepSeek V4.1 Flash 1214 · SenseNova Token Plan
+            contextWindow: 1048576
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              high: high
+              max: max
+          - id: sensenova-token-plan/sensenova-6.9-flash
+            name: sensenova-6.9-flash · SenseNova Token Plan
+            contextWindow: 1048576
+            input: [text, image]
+          - id: sensenova-token-plan/sensenova-u1.6-lite
+            name: sensenova-u1.6-lite · SenseNova Token Plan
+            input: [text, image]
+          - id: autoclaw/zai_auto
+            name: Auto · AutoClaw (Zhipu)
+            contextWindow: 1048576
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              high: high
+              max: max
+          - id: autoclaw-cn/zai_auto
+            name: Auto · AutoClaw 国内 (Zhipu)
+            contextWindow: 1048576
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              high: high
+              max: max
+          - id: hub-lobsterai/MiniMax-M4
+            name: MiniMax-M4 · LobsterAI（有道龙虾）
+            contextWindow: 400000
+            maxTokens: 128000
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              medium: medium
+              high: high
+              xhigh: xhigh
+              max: max
+          - id: cloudflare-workers-ai/@cf/ibm-granite/granite-4.0-h-micro
+            name: Granite 4.0 H Micro · Cloudflare Workers AI
+            contextWindow: 131000
+            input: [text, image]
+          - id: cloudflare-workers-ai/@cf/meta/llama-3.2-11b-vision-instruct
+            name: Llama 3.2 11B Vision Instruct · Cloudflare Workers AI
+            contextWindow: 128000
+            input: [text, image]
+          - id: cloudflare-workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast
+            name: Llama 3.3 70B Instruct fp8 Fast · Cloudflare Workers AI
+            contextWindow: 24000
+            input: [text, image]
+          - id: cloudflare-workers-ai/@cf/meta/llama-guard-3-8b
+            name: Llama Guard 3 8B · Cloudflare Workers AI
+            contextWindow: 131072
+            input: [text, image]
+          - id: cloudflare-workers-ai/@cf/meta/llama-4-scout-17b-16e-instruct
+            name: Llama 4 Scout 17B 16E Instruct · Cloudflare Workers AI
+            contextWindow: 131000
+            maxTokens: 16384
+            input: [text, image]
+          - id: cloudflare-workers-ai/@cf/aisingapore/gemma-sea-lion-v4-27b-it
+            name: Gemma Sea Lion V4 27B It · Cloudflare Workers AI
+            contextWindow: 128000
+            input: [text, image]
+          - id: cloudflare-workers-ai/@cf/qwen/qwen3.8-27b
+            name: Qwen3.8 27B · Cloudflare Workers AI
+            contextWindow: 262144
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              medium: medium
+              xhigh: xhigh
+          - id: cloudflare-workers-ai/@cf/qwen/qwen2.5-coder-32b-instruct
+            name: Qwen2.5-Coder-32B-Instruct · Cloudflare Workers AI
+            contextWindow: 32768
+            input: [text, image]
+          - id: cloudflare-workers-ai/@cf/openai/gpt-oss-20b
+            name: GPT OSS 20B · Cloudflare Workers AI
+            contextWindow: 128000
+            maxTokens: 16384
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              medium: medium
+              high: high
+          - id: cloudflare-workers-ai/@cf/openai/gpt-oss-120b
+            name: GPT OSS 120B · Cloudflare Workers AI
+            contextWindow: 128000
+            maxTokens: 16384
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              medium: medium
+              high: high
+          - id: cloudflare-workers-ai/@cf/thinkingmachines/inkling-2-small
+            name: Inkling 2 Small (Paid) · Cloudflare Workers AI
+            contextWindow: 1048576
+            input: [text, image]
+            reasoningEfforts:
+              "off": none
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+              max: max
+          - id: cloudflare-workers-ai/@cf/zai-org/glm-5.3
+            name: Glm 5.3 (Paid) · Cloudflare Workers AI
+            contextWindow: 1048576
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              high: high
+              max: max
+          - id: cloudflare-workers-ai/@cf/zai-org/glm-4.7-flash
+            name: GLM-4.7-Flash · Cloudflare Workers AI
+            contextWindow: 131072
+            input: [text, image]
+          - id: cloudflare-workers-ai/@cf/daily-co/phonellm-mini-alpha-2
+            name: PhoneLLM Mini Alpha 2 · Cloudflare Workers AI
+            contextWindow: 262140
+            input: [text, image]
+          - id: cloudflare-workers-ai/@cf/cloudflare/clairic-flash
+            name: Clairic Flash · Cloudflare Workers AI
+            contextWindow: 65536
+            input: [text, image]
+          - id: cloudflare-workers-ai/@cf/google/gemma-4-26b-a4b-it
+            name: Gemma 4 26B A4B IT · Cloudflare Workers AI
+            contextWindow: 256000
+            maxTokens: 16384
+            input: [text, image]
+          - id: cloudflare-workers-ai/@cf/mistralai/mistral-small-3.1-24b-instruct
+            name: Mistral Small 3.1 24B Instruct · Cloudflare Workers AI
+            contextWindow: 128000
+            input: [text, image]
+          - id: cloudflare-workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017
+            name: DeepSeek V4.1 Flash 1017 (Paid) · Cloudflare Workers AI
+            contextWindow: 1048576
+            input: [text, image]
+            reasoningEfforts:
+              "off": none
+              low: low
+              high: high
+              max: max
+          - id: agnes-plugin/agnes-3.0-flash
+            name: Agnes 3.0 Flash · Agnes
+            contextWindow: 524288
+            input: [text, image]
+        streamIdleTimeoutMs: 300000
+        defaultMaxTokens: 32768
+      magpie-responses:
+        displayName: Magpie · Responses
+        apiKeyEnv: MAGPIE_GATEWAY_KEY
+        api: openai-responses
+        baseURL: http://127.0.0.1:3425/v1
+        models:
+          - id: opencode-go/muse-ember-1.1-free
+            name: Muse Ember 1.1 Free · OpenCode Go
+            contextWindow: 1048576
+            input: [text, image]
+            reasoningEfforts:
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+              xhigh: xhigh
+              max: max
+            compat:
+              supportsStrictMode: true
+          - id: modelscope/deepseek-ai/DeepSeek-V4.1-Flash-1017
+            name: DeepSeek V4.1 Flash 1017 · ModelScope
+            contextWindow: 1000000
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              high: high
+              max: max
+            compat:
+              supportsStrictMode: true
+          - id: opencode-zen-free/muse-ember-1.1-free
+            name: Muse Ember 1.1 Free · OpenCode Zen Free
+            contextWindow: 1000000
+            input: [text, image]
+            reasoningEfforts:
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+              xhigh: xhigh
+              max: max
+            compat:
+              supportsStrictMode: true
+        streamIdleTimeoutMs: 300000
+        defaultMaxTokens: 32768
+      magpie-anthropic:
+        displayName: Magpie · Anthropic
+        apiKeyEnv: MAGPIE_GATEWAY_KEY
+        api: anthropic-messages
+        baseURL: http://127.0.0.1:3425
+        models:
+          - id: minimax-code/MiniMax-M4
+            name: MiniMax-M4 · MiniMax Code
+            contextWindow: 1048536
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              medium: medium
+              high: high
+              xhigh: xhigh
+              max: max
+        streamIdleTimeoutMs: 300000
+        defaultMaxTokens: 32768
+- id: agent-default-model # magpie
+  config:
+    provider: magpie
+    model: "opencode-go/deepseek-v4.1-flash"

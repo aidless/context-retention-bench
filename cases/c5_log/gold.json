@@ -1,0 +1,29 @@
+{
+  "facts": [
+    {
+      "id": "compact_fn",
+      "must": [
+        "test_compact_threshold",
+        "0.78"
+      ]
+    },
+    {
+      "id": "parse_actual",
+      "must": [
+        "200000"
+      ]
+    },
+    {
+      "id": "counts",
+      "must": [
+        "3 failed"
+      ]
+    }
+  ],
+  "evidence": [
+    "test_compact_threshold",
+    "0.78",
+    "200000",
+    "3 failed"
+  ]
+}

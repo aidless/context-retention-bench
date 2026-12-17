@@ -1,0 +1,46 @@
+{
+  "built_at": "2026-12-15T19:12:36+08:00",
+  "cases": [
+    {
+      "id": "c1_code",
+      "source": "自写脚本（已脱敏）",
+      "chars": 9159,
+      "sha256_16": "6eea44c3169ed97a",
+      "facts": 3,
+      "evidence": 3
+    },
+    {
+      "id": "c2_prose",
+      "source": "AI 情报日报（公开来源汇总，原稿）",
+      "chars": 8605,
+      "sha256_16": "524fc1e3d7cb299b",
+      "facts": 4,
+      "evidence": 5
+    },
+    {
+      "id": "c3_config",
+      "source": "DSH profile 配置（无密钥）",
+      "chars": 12906,
+      "sha256_16": "a2782f3b0b6a22b1",
+      "facts": 3,
+      "evidence": 3
+    },
+    {
+      "id": "c4_json",
+      "source": "anthropics/claude-code GitHub releases API 公开响应",
+      "chars": 6785,
+      "sha256_16": "00804551b4de90b8",
+      "facts": 3,
+      "evidence": 3
+    },
+    {
+      "id": "c5_log",
+      "source": "pytest 真实失败日志（本地生成）",
+      "chars": 1685,
+      "sha256_16": "5cc167b7075dfcfd",
+      "facts": 3,
+      "evidence": 4
+    }
+  ],
+  "note": "sha256_16 = cases/<id>/material.txt 的 sha256 前 16 位；改任何材料都会让 --checkdata 变红。"
+}

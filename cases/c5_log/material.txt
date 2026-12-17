@@ -1,0 +1,37 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+______________________________ test_parse_window _______________________________
+
+    def test_parse_window():
+        from pathlib import Path
+        conf = {'context_window': 200000, 'compact_at': 0.70}
+>       assert conf['context_window'] == 262144, 'window must be 256k'
+E       AssertionError: window must be 256k
+E       assert 200000 == 262144
+
+test_sample.py:4: AssertionError
+____________________________ test_compact_threshold ____________________________
+
+    def test_compact_threshold():
+        conf = {'context_window': 200000, 'compact_at': 0.70}
+>       assert abs(conf['compact_at'] - 0.78) < 1e-9, 'threshold mismatch'
+E       AssertionError: threshold mismatch
+E       assert 0.08000000000000007 < 1e-09
+E        +  where 0.08000000000000007 = abs((0.7 - 0.78))
+
+test_sample.py:8: AssertionError
+_______________________________ test_recover_ids _______________________________
+
+    def test_recover_ids():
+        ids = [m for m in range(12) if m % 3 == 0]
+>       assert len(ids) == 5, f'expected 5 ids, got {len(ids)}'
+E       AssertionError: expected 5 ids, got 4
+E       assert 4 == 5
+E        +  where 4 = len([0, 3, 6, 9])
+
+test_sample.py:12: AssertionError
+=========================== short test summary info ============================
+FAILED test_sample.py::test_parse_window - AssertionError: window must be 256k
+FAILED test_sample.py::test_compact_threshold - AssertionError: threshold mis...
+FAILED test_sample.py::test_recover_ids - AssertionError: expected 5 ids, got 4
+3 failed in 0.14s

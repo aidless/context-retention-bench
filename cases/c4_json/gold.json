@@ -1,0 +1,27 @@
+{
+  "facts": [
+    {
+      "id": "date346",
+      "must": [
+        "2026-12-11T19:54"
+      ]
+    },
+    {
+      "id": "earliest",
+      "must": [
+        "v2.1.340"
+      ]
+    },
+    {
+      "id": "eval_builder",
+      "must": [
+        "eval-builder"
+      ]
+    }
+  ],
+  "evidence": [
+    "2026-12-11T19:54:56Z",
+    "\"tag_name\": \"v2.1.340\"",
+    "/eval-builder"
+  ]
+}

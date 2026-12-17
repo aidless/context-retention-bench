@@ -1,0 +1,28 @@
+{
+  "facts": [
+    {
+      "id": "runs",
+      "must": [
+        "20"
+      ]
+    },
+    {
+      "id": "gate",
+      "must": [
+        "ab_square_gate.py",
+        "--design paired"
+      ]
+    },
+    {
+      "id": "harness",
+      "must": [
+        "agent-harness"
+      ]
+    }
+  ],
+  "evidence": [
+    "默认 20",
+    "ab_square_gate.py --design paired",
+    "\"agent-harness\""
+  ]
+}

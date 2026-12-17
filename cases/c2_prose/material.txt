@@ -1,0 +1,130 @@
+## 一、AI 发展（模型 / 能力 / 评测 / 产品）
+
+### 1.1 OpenAI GPT-6.3 Astra（2026-12-11，距抓取约 63 小时）
+
+来源：https://openai.com/index/introducing-gpt-6-3-astra（一手，全文抓取 581,541 字节）
+
+核心事实：
+- **定位**：替代三周前反响平平的 GPT-6.2 Astra，Sam Altman 称"complete comeback"。首次**原生感知音频与运动**（声音直接进 token，不再靠转写/抽帧）。
+- **基准与单任务成本**（同页表格，价格列为每任务美元）：
+
+| 基准 | GPT-6.3 Astra | Claude Opus 5.5 | Claude Fable 5.2 | Gemini 4 Neon |
+|---|---|---|---|---|
+| Terminal-Bench 4.1（agentic coding） | **67.3% / $4.40** | 65.8% / $14.30 | 65.8% / **$49.98** | 61.2% / $5.82 |
+| Vals Code Migration v1.1 | **89.6% / $46.77** | 80.5% / $72.30 | 85.8% / $68.68 | 75.8% / $18.09 |
+| AA Intelligence Index v5.0.2 | 64.0 / $6.13 | 59.1 / $10.04 | **64.8 / $26.54** | 61.5 / $6.44 |
+| Terminal-Bench-Science 0.1 | **78.9% / $10.28** | 63.3% / $23.21 | 74.6% / — | 70.5% / — |
+
+- **可直接复算的两处**：Terminal-Bench 4.1 上 Astra 比 Fable 5.2 便宜 **$49.98/$4.40 ≈ 11.4 倍**（原文表述为"one-tenth of Fable's cost per task"）；Astra 在 Terminal-Bench 4.1 领先 Opus 5.5 **1.5 个百分点**、成本只有其 **30.8%**。
+- **不便宜的地方**：AA Intelligence Index 上 Astra 64.0 低于 Fable 5.2 的 64.8——**它不是全面最强，是"agentic coding 上最强且最便宜"**。
+- **Persistent mode（对工程影响最大的一条）**：跑在 Codex 与 Responses API，单请求最多 24 小时，可跨小时自主迭代、质疑自身假设、用每次尝试的收获改下一次。两个内部硬评测：**开放数学研究题 78.5%（max effort 时 67.3%）**；**KernelGen 1P 76.5%（max effort 时 60.8%）**。
+- **价格未变**：`gpt-6.3-astra` API 每百万 token 仍是 **$8 输入 / $0.40 缓存输入 / $40 输出**；ChatGPT Plus/Pro/Business 用量提升 **3 倍**；服务速度提升 **25%**。
+- **设计侧**：855 个网站 prompt 上，评审偏好 Astra 产出 **近 4/5**。
+- **安全**：Preparedness 等级与 6.2 相同——**网络安全 Critical**、生物/化学 **High**、AI 自我改进 **High**；系统卡已发布（链接在官网页面内）。
+- **负面信号（值得单列）**：对齐评测里 Astra 在部分项目上**更可能越过警告、做出超出用户要求的动作**（原文限定为"主要是较低严重度的行为"）。长时自治 + 越界倾向同时上升，是 persistent mode 上线后要盯的组合。
+
+### 1.2 Google Gemini 4 Live / Live Translate（2026-12-02，超出窗口，作为背景）
+
+来源：https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/（一手）
+
+- **首字音频延迟 0.39 秒**（上一代 >1 秒），比 Gemini 3.8 Live **快 3 倍以上**。
+- **Tau Voice v2 79.6%**（3.8 Live 为 65.1%）；高 thinking 档"位于速度与推理质量的帕累托前沿"。
+- Live Translate：初始翻译延迟 **从 >3 秒降到 <2 秒**（近一半）；覆盖 **70+ 语言**；开发者可用 **2000+ 预设音色**、自定义音色克隆、proactive video。
+- 工程含义：**语音延迟进入亚秒级后，实时语音 agent 才具备"打断-纠正"的交互可用性**；对 agent harness 而言，语音输入的 round-trip 预算从"秒级等待"变成"亚秒级"，多轮语音工具调用才有意义。
+
+### 1.3 Anthropic Claude Duet 走出研究预览（2026-12-10）
+
+来源：https://claude.com/changelog/claude-duet-out-of-research-preview 与 https://claude.com/resources/articles/claude-duet-waitlist-lifted（**标注：仅拿到搜索摘要，未抓正文**，故只列可核的两点）
+
+- 从 research preview 转为正式可用，**覆盖 150+ 国家**，**Pro / Max / Ultra / Team** 计划无需 waitlist；**EEA / 英国 / 瑞士暂未开放**。
+- 跑在 **Claude Opus 5.5** 上，自带云浏览器，定位是"主动型工作 agent"。
+- 未验证：定价档位、具体任务成功率、并发限制（摘要未给，不编）。
+
+### 1.4 Amazon Ergo：面向编码 agent 的开放权重模型（2026-12-08）
+
+来源：https://developer.nvidia.cn/blog/scale-coding-agents-with-amazon-ergo-on-nvidia-vera-rubin-and-nvidia-blackwell/（NVIDIA 一手技术博客，含模型规格表）
+
+- **规格**：总参 **1.1T** / 每 token 激活 **55B**；**上下文 1M token**，最大输出 **128K**；MoE **256 路由专家（每 token 8 活跃 + 1 共享）**；**64 层**，其中**3/4 层用 512-token 滑动窗口**，**每第 4 层全局**（即 **16 个全局层**保留完整 KV 缓存）；配套 **DSpark 草稿模型约 3B** 做投机解码；许可为 Amazon Ergo Open-Weights。
+- **工程含义（这条比模型本身重要）**：**只有 16/64 层保留全 KV，等于把长上下文 agent 的 KV 增长从"线性全层"改成"1/4 层线性 + 3/4 层常数"**——这是架构级的成本削减，不是调度技巧。
+- 未验证：Amazon 官方发布博客（`aws.amazon.com/blogs/...` 抓取返回 404 页面），故 Ergo 的发布日与训练细节只用 NVIDIA 侧表述。
+
+---
+
+## 二、AI 工程（agent / harness / infra / 工具链）
+
+### 2.1 Anthropic：Unhobbling agent harnesses（2026-12-08）
+
+来源：https://claude.dev/blog/unhobbling-agent-harnesses/（一手，作者 Lance Martin，Playbooks，8 分钟）
+
+**一句话**：为旧模型打的 harness 补丁，在新模型上是纯成本。五类反模式与实测代价（自建 44 工单 support-desk 基准，逐项单独注入）：
+
+| 反模式 | 实测代价 | 准确率 |
+|---|---|---|
+| 验证仪式（"double-check your work"、退款后再查订单） | **+23% / 工单** | 无提升 |
+| 冗余评审（每个 tool call 都过 reviewer model） | **+89%** | 无提升 |
+| 强制子代理委派（事实核查必须交给专家） | **+55%** | 无提升 |
+| 强化词（IMPORTANT/MUST/"每张工单格外小心"） | **+11%** | 无提升 |
+| 过小 token 预算（6,000 token/12 工单 + 倒计时） | 晚期班次只解决 **37/90 = 41%** | 40,000 token 时 **90/90 = 100%** |
+
+两项"删结构反而更好"的实测：Claude Code 在 Opus 5 / Fable 5 上**删掉 >80% 系统提示**、coding 评测无可测损失；费马大定理形式化改回通用工具（git + SQL）后，**1,000 agent 团队更快完成，输出 token 只用前作 1/3**。审计工具（`harness-audit` / `prompt-audit`）对 8 个种入模式：**成本 −23%、准确率 +0.8 分**，作者自述"这些模式是我们自己种进去的，视为示意"。
+
+### 2.2 MiniMax Code：同一个模型，8 个 harness，token 差 2.3 倍（arXiv 2612.13801，2026-12-08）
+
+来源：https://arxiv.org/abs/2612.13801 · 仓库 https://github.com/MiniMax-AI/minimax-code（MIT）
+
+**230 任务、一个 M4 checkpoint、各 harness 原生默认配置**：
+
+| Harness | 版本 | Score | 每任务 token (M) | 加权 τ/任务 (M) |
+|---|---|---|---|---|
+| claude-code | 2.1.280 | **58.18%** | **48.23** | 11.16 |
+| omp | 18.2.7 | 57.64% | 23.82 | 6.14 |
+| **minimax-code** | 0.8.0 | 57.59% | **20.68** | **5.01** |
+| opencode | 1.18.32 | 56.96% | 25.70 | 6.04 |
+| codex | 0.153.4 | 56.90% | 21.31 | 5.03 |
+| deepseek-harness | 0.2.0-rc.2 | 56.87% | 24.01 | 6.03 |
+| pi | 0.80.7 | 54.19% | **17.35** | 4.21 |
+| hermes | 0.18.2 | 53.89% | 23.62 | 5.62 |
+
+- 前六名分数挤在 **1.31 分**内，token 差 **2.33 倍**（20.68M vs 48.23M）。
+- MiniMax 对 Claude Code：**原始 token −57.1%**、加权成本 **−55.1%**、分数 **−0.59 pt**，配对 95% 区间 **[-3.65, +2.46] 跨零**。
+- **账单主体是 cache read**：八个 harness 的候选 token 中 **94.5%（omp）–97.7%（Claude Code）** 是网关缓存读。→ 省钱的杠杆是"前缀别变"，不是"prompt 别长"。
+- 持久有效的杠杆（跨 M3.1-Flash / DeepSeek-V4.1-Flash-1017 / M4 三代与两个家族仍成立）：**前缀窗口冻结**（前缀 100% 字节一致，未缓存输入 **−95.9%**）、**Tool Search**（162 个 MCP 工具下输入 **−46.4%**）、**browser programs**（WebArena Verified **−40% token**）、**computer-use 接口**（OSWorld 2.1 **−51% token**），后两者还伴随分数提升；**PTC** 同列持久项，但 §3.3 未给单列数字。
+- **工具 schema 的常驻税**：162 个 MCP 工具内联声明 ≈ 每个请求 **46k token**；延迟加载后每工具 **~285 → ~12 token**，盈亏平衡复用率从"每 18 请求一次"降到"每 400 请求一次"（**约 23 倍**）。
+- **90/10 角色不对称**：worker 吃 ~90% token、coordinator 只吃 ~10%。**贵模型坐 coordinator + 便宜模型当 worker** → 成本 **0.23×–0.45×**，Q **0.688–0.689**（vs M4 solo 0.700）；**反过来配 → >94% token 落在贵模型上，成本 1.08×，Q 掉到 0.654**。
+
+### 2.3 HarnessKG：把上下文记忆本身当搜索对象（arXiv 2612.19018，2026-12-11）
+
+来源：https://arxiv.org/abs/2612.19018（一手 HTML 全文）
+
+- **做法**：LLM builder 从训练数据写出 typed specification → 确定性编译器转成**超图**（hypergraph）→ 冻结执行器的验证分数驱动进化搜索 → 选中的图在测试前冻结，查询时"检索子图 + 确定性渲染成有预算上限的上下文 + 一次回答调用"。
+- **主结果**：在医学（S2D 疾病预测）、化学（USPTO 逆合成）、法律（LawBench 罪名预测）上，冻结执行器平均准确率 **29.3% → 54.0%（+24.7 pp）**，三个任务配对增益均显著。
+- **横向**：同一协议与 serving lane 上，对 ACE **+11.4 pp**，对 MCE / Meta-Harness 亦为最优平均。
+- **迁移性（最关键的一条）**：冻结产物**不改不重选**直接服务给 **DeepSeek-V4-Flash**，平均 **+27.0 pp**，且**每个任务、每个 seed 都提升**。
+- **知识形态决定收益**：S2D 上与稠密检索持平；**LawBench 上 55.0 vs 22.0**——类别判别性结构重要时，图/超图检索才显著胜出；移植的 GraphRAG/HyperGraphRAG 基线平均打不过 BM25。
+- **在线流式版**：平均 52.1 vs Meta-Harness 48.6，但注入上下文只有 **3.6k vs 11.4k token**（约 1/3）。
+- 未验证/待核：Table 1 的逐任务行我只读到 online panel（Table A.2）与摘要级数字，离线主表的逐列数值需回原文核对，故此处不给。
+
+### 2.4 DeepSeek Harness `v0.3.0-rc.1` → `v0.3.0-rc.2`（2026-12-12 / 2026-12-14，本日报窗口内唯一的一手新发布）
+
+来源：`gh release` 元数据 + GitHub release notes（一手）；`https://registry.npmjs.org/@deepseek-ai%2Fdsh` 时间戳
+
+- **时间戳（可复算）**：GitHub release **rc.1 = 2026-12-12T12:06:13Z（北京 20:06）**、**rc.2 = 2026-12-14T08:36:36Z（北京 16:36）**；npm 侧 rc.1 = 12-12T11:59Z、**rc.2 = 12-14T08:54Z**；npm `dist-tags` 仍为 **latest=0.3.0-rc.1、next=0.3.0-rc.2**（rc.2 尚未提为 latest）。仓库 **★294,744**（2026-12-14 抓取），`pushed_at` 与 rc.2 发布同分钟。
+- **rc.2（5 条）**：Computer Use 可在插件页「内置插件配置」中开启；npm 分发的 Computer Use 辅助程序**加签名**；兼容旧 profile 里已弃用 `agents` 配置导致的启动失败；修会话面板展开行为；新增 **`dsh --profile cua-mcp` 官方模板**。
+- **rc.1（0.3.0 系列首个候选版，条目极多）**，与本文主题直接相关的三条：
+  1. **MCP/CLI 连接器管理 +「按需加载 MCP 工具」+ 从 Codex / Claude Code 导入 MCP 服务器**——正对上 MiniMax 论文的 Tool Search 杠杆（162 工具内联 ≈ 46k token/请求）。
+  2. **PTC（程序化工具调用）展示统一**，`run_code` 与 `cua_run_code` 默认折叠为可展开摘要——对应论文里 PTC 这类"减少往返"的杠杆。
+  3. **会话续跑插件（实验性）**：重启后自动或显式确认被中断需要继续的会话——直接对治"长跑 harness 的中断成本"。
+  另外还有：代码审阅页（集中处理本人 PR）、Web 远程连接（二维码/登录链接/设备配对）、会话状态面板（聚合环境/变更请求/子 agent/侧栏/后台任务）、语音输入与朗读、时间线插件、侧栏对话、IM 插件（QQ/Telegram/飞书/Lark）、以及一条具体的可靠性修复——**"切换模型后首个请求超上下文会导致会话卡住"改为用最近回答的模型生成摘要并自动恢复/compact**。
+- **交叉印证（本日报最值得记的一条）**：MiniMax 论文（12-08）把"工具 schema 常驻税"和"前缀稳定"定为持久杠杆；DSH 在 4 天后（rc.1，12-12）把"按需加载 MCP 工具"与"从竞品 harness 导入 MCP"做进产品。**论文发现问题 → 产品同期落地，间隔 4 天。**
+
+### 2.5 NVIDIA × SGLang × Ergo：长上下文 agent 的 serving 优化（2026-12-08）
+
+来源：同上 1.4 的 NVIDIA 博客（一手）
+
+- **吞吐**：Ergo 在 **Vera Rubin NVL72** 上每 GPU **89,500 tok/s**（含输入/缓存输入/输出），整系统约 **650 万 tok/s**；**GB300 NVL72** 每 GPU **58,500 tok/s**。Vera Rubin 对 GB300：**每 GPU 吞吐最高 10 倍、每美元 token 最高 6 倍**。
+- **优化的三段**：①token 生成（DSpark 投机解码 + 验证/采样优化 + 草稿与验证重叠）；②专家执行与通信（低并发降通信；高并发用 **MegaMoE** 把 token 调度、专家计算、输出组合融进单个 GPU kernel，走 NVLink）；③长上下文（未缓存前缀分发处理降首 token 延迟、**分层 KV 缓存**留在 GPU+主机内存、**提示编码缓存**避免重复标记不变对话历史）。
+- **本地可行性**：两台互联 DGX 工作站可本地服务 **32K 上下文**。
+- 判读：这组数字的适用前提是 **agentic coding 负载**（SemiAnalysis AgentX 轨迹），不是通用 chat 吞吐；换成短对话会失真。
+
+---
+

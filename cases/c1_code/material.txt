@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""compaction_ab.py — 我们自己的 compaction A/B 协议（可跑，但默认只出计划）。
+
+问题（来自 arXiv 2612.05657 RQ3）：上下文压缩省窗口，但墙钟 1.6×、成本 1.47–1.70×、
+成功率 -13~-24%；不压缩墙钟 -28% 且成功率无显著差。我们 `config.compact` 默认 False，
+现在**没有数据**说该不该开。本脚本把该实验变成固定成本的协议：
+
+  两个 cell = 同一模型 × {compact=True, compact=False}（paired design）
+  每个 cell 在同一任务集上重复 R 次，R 由 --runs 决定（默认 20，对齐 2612.00693 的
+  「≥20 次运行」门槛；对应 `scripts/ab_square_gate.py --design paired`）
+  每条记录进 JSONL，跑完必须过门才算结论
+
+默认只打印计划与预估墙钟（不烧机）。真的跑要显式 `--run`，且受 --max-minutes 硬顶。
+
+用法：
+  python3 scripts/compaction_ab.py --tasks tasks.jsonl --model qwen2.5-coder:7b
+  python3 scripts/compaction_ab.py --tasks tasks.jsonl --model qwen2.5-coder:7b --run
+  python3 scripts/compaction_ab.py --selftest
+
+tasks.jsonl 一行一个任务：{"id": "t1", "task": "建 out.txt 写 ok", "verify": "test -s out.txt"}
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+HARNESS_DIR = Path(__file__).resolve().parent.parent / "agent-harness"
+
+
+def load_tasks(path: Path) -> list[dict]:
+    out = []
+    for ln, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        rec = json.loads(line)
+        for k in ("id", "task", "verify"):
+            if k not in rec:
+                raise ValueError(f"{path}:{ln}: missing {k}")
+        out.append(rec)
+    return out
+
+
+def harness_version() -> str:
+    try:
+        p = subprocess.run(["git", "-C", str(HARNESS_DIR), "rev-parse", "--short", "HEAD"],
+                           capture_output=True, text=True, timeout=10)
+        return p.stdout.strip() or "unknown"
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+def plan(tasks: list[dict], runs: int, est_min: float) -> dict:
+    cells = ["ah-plain", "ah-compact"]
+    total = len(tasks) * runs * len(cells)
+    return {
+        "design": "paired", "cells": cells, "tasks": len(tasks), "runs_per_cell": runs,
+        "runs_total": total, "est_minutes": round(total * est_min, 1),
+        "gate": (f"python3 scripts/ab_square_gate.py runs.jsonl --design paired "
+                 f"--min-runs {runs * len(tasks)}"),
+        "note": ("sufficient = gate PASS; below that, any 'compaction helps/hurts' "
+                 "claim is unsupported (2612.00693: 0/6 recent leaderboard entries "
+                 "had a complete square)"),
+    }
+
+
+def run_one(task: dict, model: str, compact: bool, tmp: Path, timeout_s: int,
+            fixture: Path | None = None, context_window: int = 16000,
+            max_steps: int = 12, meter: bool = True) -> dict:
+    """One (task, arm) run. Returns a record shaped for ab_square_gate."""
+    work = Path(tempfile.mkdtemp(dir=tmp))
+    if fixture is not None:
+        shutil.copytree(fixture, work, dirs_exist_ok=True)
+    cfg = work / "c.yaml"
+    cfg.write_text(
+        f"base_url: http://127.0.0.1:11434/v1\nmodel: {model}\napi_key: ollama\n"
+        f"max_steps: {max_steps}\ncontext_window: {context_window}\n"
+        f"compact: {'true' if compact else 'false'}\n"
+        f"compact_after_messages: 8\nmeter: {'true' if meter else 'false'}\n",
+        encoding="utf-8")
+    trace = work / "trace.jsonl"
+    t0 = time.monotonic()
+    env = dict(os.environ, AGENT_WORKDIR=str(work))
+    timed_out = False
+    try:
+        p = subprocess.run(
+            [sys.executable, "-m", "agent_harness", "task", task["task"],
+             "--config", str(cfg), "--workdir", str(work), "--trace", str(trace)],
+            cwd=str(HARNESS_DIR), env=env, capture_output=True, text=True,
+            timeout=timeout_s)
+        rc = p.returncode
+    except subprocess.TimeoutExpired:
+        # a hung run must become a recorded failure, not a crashed batch
+        timed_out, rc = True, -9
+    wall = time.monotonic() - t0
+    v = subprocess.run(task["verify"], shell=True, cwd=str(work),
+                       capture_output=True, text=True, timeout=60)
+    cost = 0.0
+    try:
+        c = subprocess.run([sys.executable, str(Path(__file__).parent / "cost_now.py"),
+                            str(trace), "--json"], capture_output=True, text=True, timeout=30)
+        if c.returncode == 0:
+            cost = json.loads(c.stdout)["total"]["usd"]
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError, KeyError):
+        pass
+    return {
+        "model": model,
+        "harness": "ah-compact" if compact else "ah-plain",
+        "harness_version": harness_version(),
+        "benchmark": "local",
+        "task_id": task["id"],
+        "success": v.returncode == 0,
+        "cost_usd": cost,
+        "wall_s": round(wall, 1),
+        "agent_rc": rc,
+        "timeout": timed_out,
+        "ts": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def selftest() -> int:
+    tasks = [{"id": "t1", "task": "x", "verify": "true"}]
+    p = plan(tasks, runs=20, est_min=1.5)
+    checks = [
+        ("paired plan has 2 cells", len(p["cells"]) == 2, p),
+        ("runs total = tasks*runs*cells", p["runs_total"] == 40, p),
+        ("gate command uses paired", "--design paired" in p["gate"], p),
+        ("est wall clock", abs(p["est_minutes"] - 60.0) < 1e-9, p),
+        ("min-runs matches cell size", "--min-runs 20" in p["gate"], p),
+    ]
+    ok = True
+    for name, cond, detail in checks:
+        print(f"[{'ok' if cond else 'FAIL'}] {name}" + ("" if cond else f" -> {detail}"))
+        ok = ok and bool(cond)
+    print("selftest:", "PASS" if ok else "FAIL")
+    return 0 if ok else 1
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--tasks")
+    ap.add_argument("--model", default="qwen2.5-coder:7b")
+    ap.add_argument("--runs", type=int, default=20, help="runs per task per cell")
+    ap.add_argument("--est-min-per-run", type=float, default=1.5)
+    ap.add_argument("--max-minutes", type=float, default=30.0, help="hard cap for --run")
+    ap.add_argument("--timeout-s", type=int, default=300)
+    ap.add_argument("--fixture", default="", help="dir copied into each run's workdir")
+    ap.add_argument("--context-window", type=int, default=16000,
+                    help="token budget, SAME in both arms (tight budget = compaction fires)")
+    ap.add_argument("--max-steps", type=int, default=12)
+    ap.add_argument("--no-meter", action="store_true",
+                    help="disable the per-turn meter footer (weak models echo it into files)")
+    ap.add_argument("--heartbeat", default="", help="file touched after every run")
+    ap.add_argument("--out", default="", help="results JSONL (default /tmp/compaction-ab.jsonl)")
+    ap.add_argument("--run", action="store_true", help="actually execute (burns local CPU/GPU)")
+    ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args(argv)
+    if a.selftest:
+        return selftest()
+    if not a.tasks:
+        ap.error("need --tasks (or --selftest)")
+    tasks = load_tasks(Path(a.tasks))
+    p = plan(tasks, a.runs, a.est_min_per_run)
+    print(json.dumps(p, ensure_ascii=False, indent=2))
+    if not a.run:
+        print("\n[dry-run] 不烧机。确认成本后加 --run（受 --max-minutes 硬顶）。")
+        return 0
+    out = Path(a.out or "/tmp/compaction-ab.jsonl")
+    done: set[str] = set()
+    if out.exists():
+        for line in out.read_text(encoding="utf-8").splitlines():
+            try:
+                done.add(json.loads(line)["run_id"])
+            except (json.JSONDecodeError, KeyError):
+                pass
+        print(f"[resume] {len(done)} run(s) already in {out}", file=sys.stderr)
+    deadline = time.monotonic() + a.max_minutes * 60
+    tmp = Path(tempfile.mkdtemp(prefix="ah-ab-"))
+    n = 0
+    with out.open("a", encoding="utf-8") as f:
+        for compact in (False, True):
+            for task in tasks:
+                for k in range(a.runs):
+                    if time.monotonic() > deadline:
+                        print(f"[stop] --max-minutes reached after {n} runs", file=sys.stderr)
+                        break
+                    run_id = f"{'ah-compact' if compact else 'ah-plain'}-{task['id']}-{k}"
+                    if run_id in done:
+                        continue
+                    rec = run_one(task, a.model, compact, tmp, a.timeout_s,
+                                  Path(a.fixture) if a.fixture else None,
+                                  a.context_window, a.max_steps, not a.no_meter)
+                    rec["run_id"] = run_id
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                    f.flush()
+                    n += 1
+                    if a.heartbeat:
+                        Path(a.heartbeat).write_text(
+                            f"{datetime.now(timezone.utc).isoformat()} runs={n}\n")
+                    print(f"  {n:>3} {rec['harness']:<10} {task['id']:<6} "
+                          f"success={rec['success']} {rec['wall_s']}s")
+    print(f"\nwrote {n} runs -> {out}\nnext: {p['gate'].replace('runs.jsonl', str(out))}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
